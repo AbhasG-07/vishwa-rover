@@ -1,0 +1,48 @@
+# Six-motor skid-steer drive controller configuration.
+# Values marked PLACEHOLDER are initial engineering defaults, not measurements.
+motor_controller:
+  ros__parameters:
+    control_frequency_hz: 50.0
+    cmd_vel_timeout_s: 0.25
+    cmd_linear_deadband_mps: 0.005
+    cmd_angular_deadband_radps: 0.005
+    # PLACEHOLDER geometry: measure wheel radius with load and effective track
+    # width (skid-steer turn calibration; start with physical left-right wheel
+    # centre distance and tune skid_steer_track_scale from a 360-degree spin).
+    wheel_radius_m: 0.10
+    track_width_m: 0.60
+    skid_steer_track_scale: 1.0
+    # Motor index 0..5 mapping: 0 = left, 1 = right. Default:
+    # 0 FL, 1 ML, 2 RL, 3 FR, 4 MR, 5 RR.
+    wheel_sides: [0, 0, 0, 1, 1, 1]
+    # Software direction correction per motor (+1 or -1). It negates both the
+    # commanded target RPM and the measured feedback for that channel. Keep +1
+    # when hardware direction/encoder polarity is corrected in firmware config.h.
+    motor_polarity: [1, 1, 1, 1, 1, 1]
+    # PLACEHOLDER limits: verify against motor/driver datasheet and test at low duty.
+    max_wheel_rpm: 100.0
+    max_linear_velocity_mps: 0.50
+    max_angular_velocity_radps: 0.80
+    max_linear_accel_mps2: 0.50
+    max_linear_decel_mps2: 0.80
+    max_angular_accel_radps2: 1.0
+    max_angular_decel_radps2: 1.5
+    max_duty_permille: 900
+    # true: a zero target or stale /cmd_vel cuts wheel commands immediately;
+    # deceleration limits apply only while reducing a non-zero target.
+    zero_command_is_immediate_stop: true
+    feedback_timeout_s: 0.5
+    odometry_rate_hz: 20.0
+    odom_frame_id: "odom"
+    base_frame_id: "base_link"
+    # PLACEHOLDER covariance estimates; tune from encoder/odometry experiments.
+    odom_pose_cov_xy: 0.05
+    odom_pose_cov_yaw: 0.10
+    odom_twist_cov_v: 0.05
+    odom_twist_cov_w: 0.10
+    # Safety gating: wheel commands are zero unless /rover/safety_state is fresh
+    # and allows motion and /rover/emergency_stop is not active.
+    require_safety_state: true
+    safety_state_timeout_s: 0.6
+    # Optional extra interlock: also require fresh valid encoder feedback before moving.
+    require_feedback_for_motion: false

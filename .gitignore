@@ -1,0 +1,26 @@
+# ROS 2 / colcon artifacts
+**/build/
+**/install/
+**/log/
+build/
+install/
+log/
+
+# Python
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/*.egg-info/
+
+# Editor / OS
+*.swp
+*~
+.DS_Store
+.vscode/
+.idea/
+
+# Local credentials / environment (never commit real secrets)
+.env
+.env.*
+*.pem
+*.key

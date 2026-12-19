@@ -1,0 +1,24 @@
+# Base station camera 1 (front) viewer profile.
+# The RTSP path/host MUST match the actual camera and the rover-side profile.
+camera:
+  id: front
+  name: "Front camera"
+  enabled: true
+  host: "192.168.10.101"
+  rtsp_port: 554
+  rtsp_path: "/PLACEHOLDER_FRONT_RTSP_PATH"
+  rtsp_transport: "tcp"             # tcp = RTSP interleaved (more robust); udp = RTP/UDP
+  username_env: "VISHWA_CAM_FRONT_USER"
+  password_env: "VISHWA_CAM_FRONT_PASSWORD"
+  codec: "H.264"
+  profile: "main"
+  width: 1280
+  height: 720
+  fps: 20
+  bitrate_kbps: 2000
+  gop: 40
+  # Viewer window geometry for the front feed (top-left).
+  window_width: 960
+  window_height: 540
+  window_x: 20
+  window_y: 60

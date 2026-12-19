@@ -1,0 +1,22 @@
+# Base station camera 2 (rear) viewer profile.
+camera:
+  id: rear
+  name: "Rear camera"
+  enabled: true
+  host: "192.168.10.102"
+  rtsp_port: 554
+  rtsp_path: "/PLACEHOLDER_REAR_RTSP_PATH"
+  rtsp_transport: "tcp"
+  username_env: "VISHWA_CAM_REAR_USER"
+  password_env: "VISHWA_CAM_REAR_PASSWORD"
+  codec: "H.264"
+  profile: "main"
+  width: 1280
+  height: 720
+  fps: 20
+  bitrate_kbps: 2000
+  gop: 40
+  window_width: 960
+  window_height: 540
+  window_x: 1000
+  window_y: 60

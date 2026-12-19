@@ -1,0 +1,16 @@
+# Rover onboard diagnostics.
+diagnostics_node:
+  ros__parameters:
+    publish_rate_hz: 1.0
+    # PLACEHOLDER interface name: confirm with `ip -brief link` on the Pi (often eth0 on Ubuntu Pi 4).
+    network_interface: "eth0"
+    disk_path: "/"
+    cpu_warn_percent: 85.0
+    memory_warn_percent: 85.0
+    temperature_warn_c: 75.0
+    disk_warn_percent: 90.0
+    teensy_port: "/dev/vishwa-teensy"
+    esp32_port: "/dev/vishwa-esp32"
+    safety_timeout_s: 2.0
+    motor_timeout_s: 2.0
+    status_timeout_s: 5.0

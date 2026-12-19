@@ -1,0 +1,9 @@
+# VISHWA base-station configuration status metadata.
+# Set config_status to VERIFIED once network interface, camera RTSP paths,
+# credentials environment variables, and teleop speed limits are confirmed.
+# base.launch.py refuses to start with UNVERIFIED_PLACEHOLDERS unless
+# allow_unverified_config:=true is passed (software/bench tests only).
+config_status: UNVERIFIED_PLACEHOLDERS
+verified_by: ""
+verified_date: ""
+notes: "Initial scaffold: camera RTSP paths, interface name and teleop speeds require verification."

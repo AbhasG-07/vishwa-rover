@@ -1,0 +1,11 @@
+# Science command validation and safe-state reset service.
+science_controller:
+  ros__parameters:
+    # PLACEHOLDER mechanical limits per servo. Must match (or be stricter than)
+    # SERVO_MIN_DEG/SERVO_MAX_DEG in firmware/esp32_science/config.h.
+    servo_min_deg: [10.0, 10.0, 10.0]
+    servo_max_deg: [170.0, 170.0, 170.0]
+    # ESP32 status older than this blocks pump ON and science safe-state reset.
+    status_timeout_s: 1.5
+    safety_timeout_s: 1.0
+    require_safety_state: true

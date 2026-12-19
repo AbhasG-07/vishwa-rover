@@ -1,0 +1,15 @@
+# Teensy 4.1 serial bridge.
+teensy_bridge:
+  ros__parameters:
+    # PLACEHOLDER stable udev symlink; see docs/HARDWARE_CONNECTIONS.md and udev/99-vishwa.rules.
+    port: "/dev/vishwa-teensy"
+    baudrate: 115200
+    reconnect_interval_s: 1.0
+    command_rate_hz: 50.0
+    heartbeat_rate_hz: 10.0
+    safety_tick_rate_hz: 10.0
+    read_rate_hz: 100.0
+    status_timeout_s: 0.5
+    max_read_bytes_per_tick: 512
+    # When false, /wheel/commands are forwarded even without safety state (bench use only).
+    enforce_safety: true

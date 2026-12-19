@@ -1,0 +1,66 @@
+# VISHWA QoS profiles. Identical copy in both workspaces.
+# reliability: reliable | best_effort
+# durability: volatile | transient_local (transient_local requires reliable)
+# history: keep_last | keep_all
+# depth: integer history depth
+#
+# Effective topic assignments are documented in docs/ARCHITECTURE.md. Safety,
+# movement and science commands use reliable volatile profiles with a small
+# depth. Only high-rate liveness/sensor streams are best effort. No high-rate
+# sensor stream is sent across the wireless link by the default system.
+profiles:
+  state_latched:
+    reliability: reliable
+    durability: transient_local
+    history: keep_last
+    depth: 1
+    description: Latest latched safety/E-stop/status snapshot; late joiners receive it.
+
+  command_latest:
+    reliability: reliable
+    durability: volatile
+    history: keep_last
+    depth: 1
+    description: Latest command wins (cmd_vel, wheel commands).
+
+  command_burst:
+    reliability: reliable
+    durability: volatile
+    history: keep_last
+    depth: 10
+    description: Short bursts of commands/events that must not overwrite each other (science, E-stop requests, faults).
+
+  telemetry:
+    reliability: reliable
+    durability: volatile
+    history: keep_last
+    depth: 5
+    description: Low-rate reliable telemetry and status.
+
+  diagnostics:
+    reliability: reliable
+    durability: volatile
+    history: keep_last
+    depth: 10
+    description: DiagnosticArray publications.
+
+  heartbeat:
+    reliability: best_effort
+    durability: volatile
+    history: keep_last
+    depth: 1
+    description: High-rate liveness; newest sample is more useful than retransmitting old ones.
+
+  sensor_data:
+    reliability: best_effort
+    durability: volatile
+    history: keep_last
+    depth: 5
+    description: Future high-rate sensor streams only; never relay camera video through DDS.
+
+  telemetry_best_effort:
+    reliability: best_effort
+    durability: volatile
+    history: keep_last
+    depth: 5
+    description: Optional non-critical periodic telemetry.

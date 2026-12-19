@@ -1,0 +1,18 @@
+# VISHWA serial udev rules (TEMPLATE - placeholders MUST be replaced).
+#
+# Find your actual IDs/attributes first:
+#   udevadm info -a -n /dev/ttyACM0
+# Look for idVendor/idProduct and, if you have two identical boards, a unique
+# serial attribute. Do not guess VID/PID values.
+#
+# Install:
+#   sudo cp 99-vishwa.rules /etc/udev/rules.d/99-vishwa.rules
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+#   ls -l /dev/vishwa-teensy /dev/vishwa-esp32
+#
+# Example (UNCOMMENT AND REPLACE PLACEHOLDERS):
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="PLACEHOLDER_TEENSY_VID", ATTRS{idProduct}=="PLACEHOLDER_TEENSY_PID", SYMLINK+="vishwa-teensy", MODE="0660", GROUP="dialout"
+# SUBSYSTEM=="tty", ATTRS{idVendor}=="PLACEHOLDER_ESP32_VID", ATTRS{idProduct}=="PLACEHOLDER_ESP32_PID", SYMLINK+="vishwa-esp32", MODE="0660", GROUP="dialout"
+#
+# If both boards share the same VID/PID, add ATTRS{serial}=="PLACEHOLDER_UNIQUE_SERIAL"
+# to each rule so the symlinks cannot swap.

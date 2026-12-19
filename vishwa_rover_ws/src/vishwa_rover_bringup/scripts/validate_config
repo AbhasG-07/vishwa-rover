@@ -1,0 +1,33 @@
+#!/usr/bin/env python3
+"""Validate the VISHWA rover configuration directory before launch/hardware use."""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from ament_index_python.packages import get_package_share_directory
+
+from vishwa_rover_bringup.config_validator import ConfigValidationError, validate_config_dir
+
+
+def main(argv=None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--config-dir", default="", help="Default: share/vishwa_rover_bringup/config")
+    parser.add_argument(
+        "--allow-unverified", action="store_true", help="Do not fail on config_status != VERIFIED"
+    )
+    args = parser.parse_args(argv)
+    config_dir = args.config_dir or str(Path(get_package_share_directory("vishwa_rover_bringup")) / "config")
+    try:
+        validate_config_dir(config_dir, allow_unverified=args.allow_unverified)
+    except ConfigValidationError as exc:
+        print(str(exc), file=sys.stderr)
+        return 1
+    print(f"Rover configuration OK: {config_dir}")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

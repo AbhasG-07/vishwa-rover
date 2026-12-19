@@ -1,0 +1,24 @@
+# Base-station link and ROS graph diagnostics.
+diagnostics_node:
+  ros__parameters:
+    publish_rate_hz: 1.0
+    ping_interval_s: 2.0
+    ping_timeout_s: 1.0
+    history_size: 10
+    warn_latency_ms: 150.0
+    error_latency_ms: 500.0
+    warn_loss_percent: 10.0
+    error_loss_percent: 30.0
+    rover_heartbeat_timeout_s: 2.0
+    rover_status_timeout_s: 2.0
+    camera_status_timeout_s: 4.0
+    # PLACEHOLDER targets per network plan. Set a host to "" to disable that probe.
+    rover_host: "192.168.10.20"
+    rover_radio_host: "192.168.10.3"
+    base_radio_host: "192.168.10.2"
+    camera_front_host: "192.168.10.101"
+    camera_rear_host: "192.168.10.102"
+    expected_rover_nodes:
+      ["/motor_controller", "/teensy_bridge", "/safety_manager", "/science_controller",
+       "/esp32_bridge", "/robot_state", "/camera_status", "/diagnostics_node"]
+    expected_base_nodes: ["/teleop_node", "/dashboard_node", "/camera_viewer_node", "/diagnostics_node"]

@@ -1,0 +1,8 @@
+# Rover camera status node.
+camera_status:
+  ros__parameters:
+    # Empty means use the installed share/vishwa_camera_bridge/config/cameras;
+    # rover.launch.py overrides this with the bringup cameras directory.
+    config_dir: ""
+    publish_rate_hz: 1.0
+    probe_timeout_s: 0.5

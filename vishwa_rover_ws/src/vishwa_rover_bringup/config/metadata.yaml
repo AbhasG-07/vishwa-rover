@@ -1,0 +1,9 @@
+# VISHWA rover configuration status metadata.
+# Set config_status to VERIFIED only after every PLACEHOLDER value in the rover
+# YAML files and firmware config.h has been measured/filled for the real rover.
+# rover.launch.py refuses to start with UNVERIFIED_PLACEHOLDERS unless
+# allow_unverified_config:=true is explicitly passed (bench/software testing).
+config_status: UNVERIFIED_PLACEHOLDERS
+verified_by: ""
+verified_date: ""
+notes: "Initial scaffold: geometry, limits, serial ports, camera paths and relay/servo mappings require hardware verification."

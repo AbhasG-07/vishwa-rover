@@ -1,0 +1,12 @@
+# Base-station RTSP camera viewer supervision.
+camera_viewer_node:
+  ros__parameters:
+    # Filled by base.launch.py with the bringup config/cameras directory.
+    config_dir: ""
+    # auto = ffplay when a display and ffplay exist, else gstreamer, else none.
+    backend: "auto"
+    # Open a viewer only after /camera/<id>/status reports ONLINE (reachable).
+    auto_start_when_reachable: true
+    restart_delay_s: 2.0
+    camera_status_timeout_s: 2.5
+    supervise_rate_hz: 2.0

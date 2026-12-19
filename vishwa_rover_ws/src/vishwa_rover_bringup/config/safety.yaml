@@ -1,0 +1,19 @@
+# Onboard safety manager: independent watchdogs, E-stop latch and reset policy.
+safety_manager:
+  ros__parameters:
+    publish_rate_hz: 10.0
+    heartbeat_publish_rate_hz: 2.0
+    emergency_stop_publish_period_s: 0.5
+    # Base teleop sends /base/heartbeat at 10 Hz. 0.6 s tolerates a few lost frames
+    # without nuisance stops while bounding detection time after wireless loss.
+    base_heartbeat_timeout_s: 0.6
+    cmd_vel_timeout_s: 0.30
+    teensy_status_timeout_s: 0.6
+    teensy_feedback_timeout_s: 0.6
+    esp32_status_timeout_s: 1.0
+    motor_controller_timeout_s: 0.5
+    require_base_heartbeat: true
+    require_esp32: true
+    # After an explicit reset, ignore stale firmware fault frames for this long
+    # while bridges deliver RESET_FAULT. A persistent fault re-latches after it.
+    firmware_reset_grace_s: 1.0

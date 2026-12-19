@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>vishwa_diagnostics</name>
+  <version>1.0.0</version>
+  <description>Base-station wireless link latency/loss diagnostics, rover heartbeat monitoring and ROS node graph monitoring for VISHWA.</description>
+  <maintainer email="vishwa@example.invalid">VISHWA Team</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>diagnostic_msgs</exec_depend>
+  <exec_depend>vishwa_interfaces</exec_depend>
+  <exec_depend>vishwa_common</exec_depend>
+  <exec_depend>iputils-ping</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

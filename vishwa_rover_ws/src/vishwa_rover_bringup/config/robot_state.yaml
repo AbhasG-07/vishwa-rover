@@ -1,0 +1,23 @@
+# Robot state aggregation, odometry TF and optional battery monitor.
+robot_state:
+  ros__parameters:
+    status_rate_hz: 5.0
+    tf_rate_hz: 20.0
+    # Identity odom->base_link is broadcast only until valid encoder odometry arrives.
+    publish_identity_odom_tf: true
+    odom_timeout_s: 1.0
+    motors_timeout_s: 0.6
+    science_timeout_s: 1.5
+    safety_timeout_s: 0.6
+    cmd_vel_timeout_s: 0.3
+    odom_frame_id: "odom"
+    base_frame_id: "base_link"
+    # Battery monitoring is disabled by default: the Pi has no battery ADC and no
+    # UPS HAT model has been specified. Enable only for a real power_supply device.
+    battery_enabled: false
+    battery_source: "sysfs"
+    # PLACEHOLDER example only (not used while battery_enabled=false).
+    battery_sysfs_path: "/sys/class/power_supply/BAT0"
+    battery_rate_hz: 1.0
+    battery_stale_s: 3.0
+    battery_charging_status_values: ["Charging", "Full"]

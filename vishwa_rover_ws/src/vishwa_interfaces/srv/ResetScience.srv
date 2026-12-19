@@ -1,0 +1,5 @@
+bool confirm
+string requested_by
+---
+bool success
+string message

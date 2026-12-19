@@ -1,0 +1,34 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>vishwa_rover_bringup</name>
+  <version>1.0.0</version>
+  <description>VISHWA rover launch system, validated YAML configuration, Fast DDS profile and startup scripts.</description>
+  <maintainer email="vishwa@example.invalid">VISHWA Team</maintainer>
+  <license>Apache-2.0</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <buildtool_depend>ament_cmake_python</buildtool_depend>
+
+  <exec_depend>rclpy</exec_depend>
+  <exec_depend>launch</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+  <exec_depend>ament_index_python</exec_depend>
+  <exec_depend>python3-yaml</exec_depend>
+  <exec_depend>vishwa_interfaces</exec_depend>
+  <exec_depend>vishwa_common</exec_depend>
+  <exec_depend>vishwa_motor_controller</exec_depend>
+  <exec_depend>vishwa_teensy_bridge</exec_depend>
+  <exec_depend>vishwa_esp32_bridge</exec_depend>
+  <exec_depend>vishwa_science_controller</exec_depend>
+  <exec_depend>vishwa_robot_state</exec_depend>
+  <exec_depend>vishwa_safety</exec_depend>
+  <exec_depend>vishwa_camera_bridge</exec_depend>
+  <exec_depend>vishwa_diagnostics</exec_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
+  <test_depend>python3-pytest</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

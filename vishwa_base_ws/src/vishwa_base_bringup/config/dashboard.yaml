@@ -1,0 +1,10 @@
+# Base-station dashboard.
+dashboard_node:
+  ros__parameters:
+    # false = compact event/perioodic log (used by base.launch.py).
+    # true  = live ANSI full-screen TUI when run directly in a terminal:
+    #   ros2 run vishwa_dashboard dashboard_node --ros-args -p tui:=true
+    tui: false
+    log_period_s: 10.0
+    stale_timeout_s: 1.5
+    ui_rate_hz: 2.0

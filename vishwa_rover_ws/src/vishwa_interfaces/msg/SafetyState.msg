@@ -1,0 +1,14 @@
+std_msgs/Header header
+bool estop_active
+bool estop_latched
+string estop_source
+string estop_reason
+bool base_link_ok
+bool heartbeat_fresh
+bool cmd_vel_fresh
+bool teensy_link_ok
+bool esp32_link_ok
+bool motor_controller_ok
+bool hardware_ok
+bool motion_allowed
+uint64 sequence

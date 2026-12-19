@@ -1,0 +1,186 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  VISHWA Fast DDS 2.6 profile template (ROS 2 Humble / rmw_fastrtps_cpp).
+  Rendered by scripts/render_fastdds_profile.py:
+    rover        rover | base
+    192.168.10.20    local IP address of the dedicated Ethernet interface (transport white list)
+    192.168.10.20   discovery server IPv4 address (rover onboard computer)
+    11811 discovery server UDP port
+    44.53.00.5f.45.50.52.4f.53.49.4d.41 discovery server GUID prefix
+  The rendered file is selected with FASTRTPS_DEFAULT_PROFILES_FILE.
+  ROS 2 topic QoS is set by each node from vishwa_common/config/qos_profiles.yaml.
+-->
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>vishwa_udp_transport</transport_id>
+      <type>UDPv4</type>
+      <interfaceWhiteList>
+        <address>192.168.10.20</address>
+      </interfaceWhiteList>
+      <sendBufferSize>65536</sendBufferSize>
+      <receiveBufferSize>65536</receiveBufferSize>
+      <maxMessageSize>16384</maxMessageSize>
+      <non_blocking_send>true</non_blocking_send>
+    </transport_descriptor>
+  </transport_descriptors>
+
+  <participant profile_name="vishwa_rover_participant" is_default_profile="true">
+    <rtps>
+      <builtin>
+        <discovery_config>
+          <!-- Unicast client of the single Discovery Server on the rover. This
+               removes multicast discovery traffic over the transparent Wi-Fi bridge. -->
+          <discoveryProtocol>CLIENT</discoveryProtocol>
+          <discoveryServersList>
+            <RemoteServer prefix="44.53.00.5f.45.50.52.4f.53.49.4d.41">
+              <metatrafficUnicastLocatorList>
+                <locator>
+                  <udpv4>
+                    <address>192.168.10.20</address>
+                    <port>11811</port>
+                  </udpv4>
+                </locator>
+              </metatrafficUnicastLocatorList>
+            </RemoteServer>
+          </discoveryServersList>
+        </discovery_config>
+      </builtin>
+      <userTransports>
+        <transport_id>vishwa_udp_transport</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+
+  <!-- Named QoS reference profiles for raw Fast DDS use. ROS 2 nodes instead
+       set equivalent QoS in code from vishwa_common/config/qos_profiles.yaml. -->
+  <data_writer profile_name="vishwa_reliable_writer">
+    <topic>
+      <kind>NO_KEY</kind>
+      <name>vishwa_reference_reliable</name>
+      <dataType>vishwa_reference_type</dataType>
+      <historyQos>
+        <kind>KEEP_LAST</kind>
+        <depth>5</depth>
+      </historyQos>
+      <resourceLimitsQos>
+        <max_samples>10</max_samples>
+        <max_instances>1</max_instances>
+        <max_samples_per_instance>5</max_samples_per_instance>
+        <allocated_samples>5</allocated_samples>
+      </resourceLimitsQos>
+    </topic>
+    <qos>
+      <reliability>
+        <kind>RELIABLE</kind>
+      </reliability>
+      <durability>
+        <kind>VOLATILE</kind>
+      </durability>
+      <publishMode>
+        <kind>SYNCHRONOUS</kind>
+      </publishMode>
+    </qos>
+    <times>
+      <heartbeatPeriod>
+        <sec>0</sec>
+        <nanosec>100000000</nanosec>
+      </heartbeatPeriod>
+      <nackResponseDelay>
+        <sec>0</sec>
+        <nanosec>5000000</nanosec>
+      </nackResponseDelay>
+      <nackSupressionDuration>
+        <sec>0</sec>
+        <nanosec>0</nanosec>
+      </nackSupressionDuration>
+    </times>
+  </data_writer>
+
+  <data_writer profile_name="vishwa_best_effort_writer">
+    <topic>
+      <kind>NO_KEY</kind>
+      <name>vishwa_reference_best_effort</name>
+      <dataType>vishwa_reference_type</dataType>
+      <historyQos>
+        <kind>KEEP_LAST</kind>
+        <depth>1</depth>
+      </historyQos>
+      <resourceLimitsQos>
+        <max_samples>2</max_samples>
+        <max_instances>1</max_instances>
+        <max_samples_per_instance>1</max_samples_per_instance>
+        <allocated_samples>1</allocated_samples>
+      </resourceLimitsQos>
+    </topic>
+    <qos>
+      <reliability>
+        <kind>BEST_EFFORT</kind>
+      </reliability>
+      <durability>
+        <kind>VOLATILE</kind>
+      </durability>
+    </qos>
+  </data_writer>
+
+  <data_reader profile_name="vishwa_reliable_reader">
+    <topic>
+      <kind>NO_KEY</kind>
+      <name>vishwa_reference_reliable</name>
+      <dataType>vishwa_reference_type</dataType>
+      <historyQos>
+        <kind>KEEP_LAST</kind>
+        <depth>5</depth>
+      </historyQos>
+      <resourceLimitsQos>
+        <max_samples>10</max_samples>
+        <max_instances>1</max_instances>
+        <max_samples_per_instance>5</max_samples_per_instance>
+        <allocated_samples>5</allocated_samples>
+      </resourceLimitsQos>
+    </topic>
+    <qos>
+      <reliability>
+        <kind>RELIABLE</kind>
+      </reliability>
+      <durability>
+        <kind>VOLATILE</kind>
+      </durability>
+    </qos>
+    <times>
+      <heartbeatResponseDelay>
+        <sec>0</sec>
+        <nanosec>5000000</nanosec>
+      </heartbeatResponseDelay>
+    </times>
+  </data_reader>
+
+  <data_reader profile_name="vishwa_best_effort_reader">
+    <topic>
+      <kind>NO_KEY</kind>
+      <name>vishwa_reference_best_effort</name>
+      <dataType>vishwa_reference_type</dataType>
+      <historyQos>
+        <kind>KEEP_LAST</kind>
+        <depth>5</depth>
+      </historyQos>
+      <resourceLimitsQos>
+        <max_samples>10</max_samples>
+        <max_instances>1</max_instances>
+        <max_samples_per_instance>5</max_samples_per_instance>
+        <allocated_samples>5</allocated_samples>
+      </resourceLimitsQos>
+    </topic>
+    <qos>
+      <reliability>
+        <kind>BEST_EFFORT</kind>
+      </reliability>
+      <durability>
+        <kind>VOLATILE</kind>
+      </durability>
+    </qos>
+  </data_reader>
+
+</profiles>

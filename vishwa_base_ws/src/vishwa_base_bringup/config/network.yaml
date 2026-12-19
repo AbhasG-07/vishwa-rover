@@ -1,0 +1,48 @@
+# VISHWA network plan and Fast DDS parameters (base-station copy; keep identical in both workspaces).
+network:
+  ros_domain_id: 25
+  rmw_implementation: "rmw_fastrtps_cpp"
+  ros_localhost_only: false
+  subnet_mask: "255.255.255.0"
+  mtu: 1500
+  discovery:
+    # Discovery Server (unicast) is the default: no multicast dependency over
+    # the transparent Layer-2 radio bridge. The rover runs the server:
+    #   fastdds discovery -i 0 -l 192.168.10.20 -p 11811
+    mode: "discovery_server"
+    server_id: 0
+    server_ip: "192.168.10.20"
+    server_port: 11811
+    server_guid_prefix: "44.53.00.5f.45.50.52.4f.53.49.4d.41"
+  base:
+    computer_ip: "192.168.10.10"
+    radio_ip: "192.168.10.2"
+    interface: "eth0"               # PLACEHOLDER: base Ethernet adapter name (USB-Ethernet may be enx...)
+    gateway: ""                     # PLACEHOLDER: leave empty unless a router provides a gateway
+  rover:
+    computer_ip: "192.168.10.20"
+    radio_ip: "192.168.10.3"
+    interface: "eth0"               # PLACEHOLDER: Raspberry Pi Ethernet interface name
+    gateway: ""                     # PLACEHOLDER: set only if traffic must leave 192.168.10.0/24
+  cameras:
+    front: "192.168.10.101"
+    rear: "192.168.10.102"
+  radio:
+    base_model: "Ubiquiti Rocket 5AC Lite + sector antenna"
+    rover_model: "Ubiquiti Rocket 5AC + omni antenna"
+    bridge: "transparent Layer 2"
+    distance_m_max: 100
+  ports:
+    rtsp_tcp: 554
+    discovery_server_udp: 11811
+    # RTP/UDP ports are camera/vendor configurable; keep them outside DDS and open only if udp transport is used.
+    rtp_udp_even_start: 5000
+    rtp_udp_even_end: 5010
+  dds:
+    domain_id: 25
+    # DDS well-known port formulas for documentation/troubleshooting (domain 25):
+    # multicast discovery 7400 + 250*domain = 13650; unicast metatraffic starts at 13660.
+    multicast_discovery_port: 13650
+    unicast_metatraffic_port_start: 13660
+    # With Discovery Server, clients contact 192.168.10.20:11811 and DDS user
+    # traffic uses negotiated unicast UDP ports in the domain port range.
