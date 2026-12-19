@@ -21,4 +21,6 @@ diagnostics_node:
     expected_rover_nodes:
       ["/motor_controller", "/teensy_bridge", "/safety_manager", "/science_controller",
        "/esp32_bridge", "/robot_state", "/camera_status", "/diagnostics_node"]
-    expected_base_nodes: ["/teleop_node", "/dashboard_node", "/camera_viewer_node", "/diagnostics_node"]
+    # Always-on local nodes. Add "/teleop_node" or "/joystick_node" here if you want
+    # the ROS graph diagnostic to require the active teleoperation node.
+    expected_base_nodes: ["/dashboard_node", "/camera_viewer_node", "/diagnostics_node"]

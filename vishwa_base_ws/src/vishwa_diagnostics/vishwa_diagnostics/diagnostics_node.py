@@ -76,7 +76,7 @@ class BaseDiagnosticsNode(Node):
         ]
         self.expected_base_nodes = [
             str(n) for n in self.declare_parameter(
-                "expected_base_nodes", ["/teleop_node", "/dashboard_node", "/camera_viewer_node", "/diagnostics_node"]
+                "expected_base_nodes", ["/dashboard_node", "/camera_viewer_node", "/diagnostics_node"]
             ).value
         ]
         for name, value in (

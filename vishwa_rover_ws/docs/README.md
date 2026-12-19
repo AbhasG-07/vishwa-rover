@@ -12,7 +12,7 @@ Complete base-station and rover software stack for the VISHWA six-wheel skid-ste
 | `vishwa_interfaces` | ROS IDL | 15 messages + 2 services (identical copies) |
 | `vishwa_common` | Python | Serial framing parser/encoder, QoS loader, camera YAML loader (identical copies) |
 | `vishwa_base_bringup` | Python/CMake | `base.launch.py`, configs, Fast DDS profile, validation, start/shutdown scripts |
-| `vishwa_teleop` | Python | Keyboard teleop, deadman, pump/servo controls, live ANSI terminal UI |
+| `vishwa_teleop` | Python | Keyboard and gamepad/joystick teleop, deadman, pump/servo controls, live ANSI terminal UI |
 | `vishwa_camera_viewer` | Python | RTSP viewer supervision (ffplay/GStreamer) + camera status monitoring |
 | `vishwa_dashboard` | Python | Rover status, battery, motors, science, connection dashboard (event log or TUI) |
 | `vishwa_diagnostics` (base) | Python | Ping latency/loss, rover heartbeat, ROS node graph, camera status diagnostics |
@@ -84,6 +84,7 @@ See `docs/TESTING_GUIDE.md` for the hardware-in-the-loop procedures still requir
 - [NETWORK_CONFIGURATION.md](docs/NETWORK_CONFIGURATION.md) – IP plan, Fast DDS Discovery Server XML, ports, firewall, radio QoS/traffic priority
 - [SERIAL_PROTOCOL.md](docs/SERIAL_PROTOCOL.md) – exact wire format, CRC, payload layouts, Teensy and ESP32 state machines
 - [KEYBOARD_MAPPING.md](docs/KEYBOARD_MAPPING.md) – complete key map, deadman, Pygame vs terminal differences
+- [GAMEPAD_MAPPING.md](docs/GAMEPAD_MAPPING.md) – gamepad controls for the connected Kzly Gamepad, safety behaviour, calibration and YAML reference
 - [SAFETY_AND_FAILSAFE.md](docs/SAFETY_AND_FAILSAFE.md) – layers, timeouts, latches, reset procedures, physical E-stop integration
 - [INSTALLATION_GUIDE.md](docs/INSTALLATION_GUIDE.md) – OS/ROS/firmware installation, build, udev, environment, startup
 - [TROUBLESHOOTING.md](docs/TROUBLESHOOTING.md) – symptom → diagnosis → fix

@@ -202,8 +202,17 @@ ros2 run vishwa_dashboard dashboard_node --ros-args -p tui:=true
 |---|---|---|
 | rover | `enable_motor_controller`, `enable_teensy_bridge`, `enable_esp32_bridge`, `enable_science_controller`, `enable_robot_state`, `enable_safety`, `enable_diagnostics`, `enable_cameras` | all `true` |
 | rover | `config_dir`, `allow_unverified_config` | share config, `false` |
-| base | `enable_teleop`, `enable_dashboard`, `enable_camera_viewer`, `enable_diagnostics` | all `true` |
+| base | `enable_teleop`, `enable_joystick`, `enable_dashboard`, `enable_camera_viewer`, `enable_diagnostics` | teleop `true`, joystick `false`, others `true` |
 | base | `config_dir`, `allow_unverified_config` | share config, `false` |
+
+`enable_joystick:=true` starts `joystick_node` instead of keyboard teleop; setting both `enable_teleop:=true` and `enable_joystick:=true` is rejected by `base.launch.py` because both publish `/cmd_vel`. Example joystick startup:
+
+```bash
+source ~/vishwa_base_ws/env.sh
+~/vishwa_base_ws/scripts/base_start.sh enable_teleop:=false enable_joystick:=true
+```
+
+The Kzly Gamepad (`0079:181c`) uses `/dev/input/by-id/usb-Kzly_Gamepad-joystick` with `/dev/input/js0` fallback; no extra Python package is needed. The user needs read access to `/dev/input/js*` (console/seat ACL on the checked machine, otherwise add the user to the `input` group). See `GAMEPAD_MAPPING.md`.
 
 Shutdown behaviour: base teleop exit publishes zero velocity and an E-stop request; rover launch termination stops bridges; Teensy/ESP32 watchdogs independently de-energise outputs. Because exiting teleop/E-stop latches the rover, the next run requires the confirmed `/rover/reset_emergency_stop` call after the stack is up. For a pure software quick run without hardware links, reset may be refused until emulated/real links are fresh.
 

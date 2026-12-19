@@ -74,6 +74,24 @@ Use `source ~/vishwa_rover_ws/env.sh` or `source ~/vishwa_base_ws/env.sh` in eve
 | Dashboard TUI corrupted by logs | TUI in same terminal as launch output | In TUI mode dashboard suppresses logs; run dashboard in its own terminal and base launch elsewhere. In base launch dashboard uses event-log mode to avoid teleop TUI |
 | Dashboard shows `OFFLINE / STALE` | No `/rover/status` for >1.5 s | Network/discovery or rover robot_state crashed; check rover logs |
 
+## 4b. Gamepad / joystick teleop
+
+| Symptom | Likely cause | Diagnosis / fix |
+|---|---|---|
+| `enable_teleop and enable_joystick are both true` launch error | Both teleop nodes would publish `/cmd_vel` | Use `enable_teleop:=false enable_joystick:=true`; keyboard is the default |
+| UI shows `JOYSTICK WAITING ...` | Wrong `device` path, controller unplugged, or permission denied | `ls -l /dev/input/by-id/*joystick /dev/input/js*`; check the node warning; update `device`/`device_fallback` in `joystick.yaml`; ensure read permission (add user to `input` group if needed) |
+| Joystick opens but buttons/axes do nothing or wrong action | Different gamepad mapping | Read the actual axis/button map via `JSIOCGAXMAP`/`JSIOCGBTNMAP` or evdev capabilities and update `config/joystick.yaml`; the defaults are specifically for the connected Kzly Gamepad (`0079:181c`) |
+| Deadman LB held but rover will not move | Deadman was never released after startup/stop/E-stop/reconnect; or sticks centered; or rover safety gate blocks | Release LB and press again; check UI `MOTION` line; check rover `READY`/`motion_allowed`. This lockout is intentional safety behaviour |
+| Rover moves backward when stick pushed up | Throttle axis direction differs | Flip `axis_throttle_invert` in `joystick.yaml` (default `true` gives up = forward for raw Linux axis 1) |
+| Rover turns opposite to expected | Steering axis direction differs | Flip `axis_steer_invert` (default `true` gives right = clockwise/negative yaw for raw axis 2) |
+| Left stick horizontal does nothing | By design | Steering is right stick X (axis 2). Set `axis_steer: 0` only if you deliberately want left-stick steering |
+| Pressing B did not stop instantly | UI/B not received by host or node inhibited locally? | B is unconditional on press once the event reaches the node. Even if the E-stop request cannot reach the rover, the node inhibits locally; movement zero is published at 20 Hz. Check USB connection/cable and node log; use physical E-stop for guaranteed stop |
+| Start button single press does nothing | It only arms confirmation | Press Start a second time within 3 s; UI STATUS shows the pending prompt |
+| D-pad changes selection but no servo moves | Selection is base-side only | Press X to send the selected servo/preset command; ensure rover science gate is open |
+| RB + D-pad changes servo selection instead of pumps | RB not held or wrong modifier button | Hold button 7 (RB) while pressing D-pad; verify button numbering for your controller. RB + D-pad must not be held from startup initial events (initial events never trigger actions) |
+| Pump key ignored | Startup grace (1.5 s after joystick open), stale pump feedback, E-stop active, ESP32 link down, or rover not motion-allowed | Read UI STATUS/SCIENCE line; wait for READY and pump feedback; start grace resets on every joystick reconnect |
+| Unplugging joystick latches rover E-stop | Intentional | Zero velocity + E-stop request is sent on unexpected disconnect after a successful connection; restart/reconnect and use confirmed `/rover/reset_emergency_stop`, then release/re-press LB |
+
 ## 5. Battery / diagnostics
 
 | Symptom | Likely cause | Fix |
@@ -98,5 +116,6 @@ tail -80 ~/.ros/log/latest/launch.log 2>/dev/null || true
 source ~/vishwa_base_ws/env.sh
 ros2 topic echo --once /rover/status vishwa_interfaces/msg/RoverStatus
 ros2 topic echo --once /base/diagnostics diagnostic_msgs/msg/DiagnosticArray
+ls -l /dev/input/by-id/*joystick /dev/input/js*   # joystick troubleshooting
 ```
 Include hardware model/revision, config changes, firmware `config.h` selections (not credentials), and whether `allow_unverified_config` was used.

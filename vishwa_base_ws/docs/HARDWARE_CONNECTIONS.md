@@ -39,6 +39,7 @@ Grounding: Pi, Teensy and ESP32 USB grounds are tied through the Pi/hub; servo a
 - Static IP `192.168.10.20/24` on the VISHWA interface. No default gateway unless a router exists.
 - Two USB serial devices (Teensy 4.1 native USB CDC, ESP32 USB-UART bridge). Create stable udev symlinks `/dev/vishwa-teensy` and `/dev/vishwa-esp32` (template `udev/99-vishwa.rules`; fill IDs from `udevadm info -a -n /dev/ttyACM0`).
 - Power: use a stable 5 V BEC/regulator for the Pi (>=3 A peak); USB power from a laptop is not acceptable on the rover. Add a fused main switch and brown-out protection.
+- Base station gamepad: Kzly Gamepad USB `0079:181c` (`Kzly Gamepad`) enumerates as `/dev/input/js0` with stable link `/dev/input/by-id/usb-Kzly_Gamepad-joystick`; 8 axes, 15 buttons. `joystick_node` reads it through the Linux joystick API; the console user needs read permission (seat ACL or `input` group). See `GAMEPAD_MAPPING.md`.
 - Cameras: two IP cameras on the same Ethernet switch; static IPs .101/.102; power from a separate regulated camera supply or PoE injectors as supported by the actual camera model.
 - Optional battery/UPS HAT: only if it exposes Linux `power_supply` sysfs (`/sys/class/power_supply/<name>/voltage_now`, etc.). No battery chemistry or voltage thresholds are assumed; battery monitoring is disabled by default.
 

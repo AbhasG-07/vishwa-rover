@@ -6,7 +6,7 @@ ROS 2 Humble base-station workspace for keyboard teleoperation, monitoring, came
 |---|---|
 | `src/vishwa_interfaces` | Same 15 messages + 2 services as rover (byte-identical via `scripts/sync_shared.sh`) |
 | `src/vishwa_common` | Shared serial framing, QoS loader/YAML, camera config loader |
-| `src/vishwa_teleop` | Keyboard teleop (`teleop_node`), deadman, science keys, ANSI live UI, Pygame + terminal backends |
+| `src/vishwa_teleop` | Keyboard teleop (`teleop_node`) and gamepad/joystick teleop (`joystick_node`), deadman, science controls, ANSI live UI |
 | `src/vishwa_base_bringup` | `base.launch.py`, validated YAML configs, Fast DDS client profile, env/start/shutdown scripts |
 | `src/vishwa_camera_viewer` | RTSP viewer supervision (`camera_viewer_node`) + camera status monitoring |
 | `src/vishwa_dashboard` | Read-only status/battery/motor/science/link dashboard (event log or `--ros-args -p tui:=true`) |
@@ -23,6 +23,20 @@ source ~/vishwa_base_ws/env.sh
 # Optional second terminal, full-screen read-only dashboard:
 ros2 run vishwa_dashboard dashboard_node --ros-args -p tui:=true
 ```
+
+### Gamepad / joystick mode
+
+The connected Kzly Gamepad (`0079:181c`, `/dev/input/by-id/usb-Kzly_Gamepad-joystick`, 8 axes / 15 buttons) is supported by `joystick_node`. Run it instead of keyboard teleop:
+
+```bash
+source ~/vishwa_base_ws/env.sh
+~/vishwa_base_ws/scripts/base_start.sh enable_teleop:=false enable_joystick:=true
+# or standalone:
+ros2 run vishwa_teleop joystick_node --ros-args \
+  --params-file ~/vishwa_base_ws/install/vishwa_base_bringup/share/vishwa_base_bringup/config/joystick.yaml
+```
+
+`base.launch.py` rejects enabling both `enable_teleop` and `enable_joystick` because both publish `/cmd_vel`. Default gamepad controls: hold **LB** (deadman), left stick Y forward/reverse, right stick X turn; **A** stop motion; **B** latched E-stop request; D-pad selects servo/preset and **X** applies it; **RB + D-pad** toggles pumps 1–4, **RB + C** toggles pump 5; **Y/Select** all pumps OFF; **Start ×2** science safe-state reset. Full details, YAML reference and calibration: [`docs/GAMEPAD_MAPPING.md`](docs/GAMEPAD_MAPPING.md).
 
 Key mapping and behaviour: [`docs/KEYBOARD_MAPPING.md`](docs/KEYBOARD_MAPPING.md).
 

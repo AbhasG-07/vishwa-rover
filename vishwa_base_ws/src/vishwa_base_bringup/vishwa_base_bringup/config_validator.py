@@ -10,9 +10,11 @@ import yaml
 
 from vishwa_common.cameras import CameraConfigError, load_camera_configs
 from vishwa_teleop.core import TeleopConfig
+from vishwa_teleop.joystick_core import JoystickConfig, JoystickConfigError
 
 REQUIRED_NODE_FILES = {
     "teleop.yaml": "teleop_node",
+    "joystick.yaml": "joystick_node",
     "dashboard.yaml": "dashboard_node",
     "camera_viewer.yaml": "camera_viewer_node",
     "diagnostics.yaml": "diagnostics_node",
@@ -80,6 +82,41 @@ def _as_teleop_config(p: dict) -> TeleopConfig:
         keymap_reset_science=_tuple(p, "keymap_reset_science"),
     )
 
+
+
+def _int_tuple(params: dict, key: str) -> tuple:
+    value = params.get(key, [])
+    if isinstance(value, (int, float, str)):
+        value = [value]
+    return tuple(int(v) for v in value)
+
+
+def _as_joystick_config(p: dict) -> JoystickConfig:
+    return JoystickConfig(
+        axis_throttle=int(p["axis_throttle"]),
+        axis_steer=int(p["axis_steer"]),
+        axis_throttle_invert=bool(p["axis_throttle_invert"]),
+        axis_steer_invert=bool(p["axis_steer_invert"]),
+        stick_deadzone=float(p["stick_deadzone"]),
+        stick_expo=float(p["stick_expo"]),
+        max_linear_speed_mps=float(p["max_linear_speed_mps"]),
+        max_angular_speed_radps=float(p["max_angular_speed_radps"]),
+        deadman_buttons=_int_tuple(p, "deadman_buttons"),
+        stop_button=int(p["stop_button"]),
+        estop_button=int(p["estop_button"]),
+        apply_servo_button=int(p["apply_servo_button"]),
+        all_pumps_off_buttons=_int_tuple(p, "all_pumps_off_buttons"),
+        reset_science_button=int(p["reset_science_button"]),
+        science_modifier_button=int(p["science_modifier_button"]),
+        dpad_axis_x=int(p["dpad_axis_x"]),
+        dpad_axis_y=int(p["dpad_axis_y"]),
+        dpad_threshold=float(p["dpad_threshold"]),
+        pump_dpad_pumps=_int_tuple(p, "pump_dpad_pumps"),
+        pump_toggle_buttons=_int_tuple(p, "pump_toggle_buttons"),
+        pump_toggle_ids=_int_tuple(p, "pump_toggle_ids"),
+        pump_startup_grace_s=float(p["pump_startup_grace_s"]),
+        reset_confirm_window_s=float(p["reset_confirm_window_s"]),
+    )
 
 def _validate_network(path: Path, errors: List[str]) -> None:
     try:
@@ -179,6 +216,28 @@ def validate_config_dir(config_dir: str, allow_unverified: bool = False) -> Dict
                         errors.append(f"{filename}: {key} must be > 0")
                 except (KeyError, TypeError, ValueError):
                     errors.append(f"{filename}: {key} must be a number > 0")
+        elif filename == "joystick.yaml" and params:
+            try:
+                _as_joystick_config(params).validate()
+            except (JoystickConfigError, KeyError, TypeError, ValueError) as exc:
+                errors.append(f"{filename}: {exc}")
+            for key in (
+                "reconnect_interval_s",
+                "command_rate_hz",
+                "heartbeat_rate_hz",
+                "ui_rate_hz",
+                "estop_message_timeout_s",
+                "pump_feedback_timeout_s",
+                "rover_status_timeout_s",
+            ):
+                try:
+                    if float(params[key]) <= 0.0:
+                        errors.append(f"{filename}: {key} must be > 0")
+                except (KeyError, TypeError, ValueError):
+                    errors.append(f"{filename}: {key} must be a number > 0")
+            for key in ("device", "device_fallback"):
+                if not str(params.get(key, "")).strip():
+                    errors.append(f"{filename}: {key} must be set")
         elif filename == "camera_viewer.yaml" and params:
             if str(params.get("backend", "auto")).lower() not in ("auto", "ffplay", "gstreamer", "none"):
                 errors.append(f"{filename}: backend must be auto, ffplay, gstreamer or none")

@@ -11,7 +11,7 @@ Environment: Ubuntu 22.04.5, ROS 2 Humble, Fast DDS 2.6.12, `arduino-cli` 1.6.1 
 | Rover build | `cd ~/vishwa_rover_ws && ./scripts/build_workspaces.sh` | PASS, 11 packages |
 | Base build | `cd ~/vishwa_base_ws && ./scripts/build_workspaces.sh` | PASS, 7 packages |
 | Rover unit tests | `./scripts/run_tests.sh` (colcon test) | PASS: `Summary: 106 tests, 0 errors, 0 failures` (pytest files: common 24, motor_controller 15, safety 20, science_controller 5, robot_state 4, diagnostics 5, teensy_bridge 6, esp32_bridge 5, camera_bridge 2, rover_bringup 8; remaining entries are per-package CTest wrappers) |
-| Base unit tests | `./scripts/run_tests.sh` | PASS: `Summary: 67 tests, 0 errors, 0 failures` (pytest files: common 24, teleop 18, camera_viewer 3, dashboard 4, diagnostics 3, base_bringup 7; remaining entries are CTest wrappers) |
+| Base unit tests | `./scripts/run_tests.sh` | PASS: `Summary: 102 tests, 0 errors, 0 failures` (pytest files: common 24, teleop 50 = keyboard core 18 + joystick core 28 + joystick device 4, camera_viewer 3, dashboard 4, diagnostics 3, base_bringup 8; remaining entries are CTest wrappers) |
 | Firmware host protocol tests | part of `run_tests.sh` | `teensy_drive host protocol tests: PASS`; `esp32_science host protocol tests: PASS` |
 | Teensy firmware compile | `arduino-cli compile --fqbn teensy:avr:teensy41 --warnings all --build-path /tmp/vishwa_teensy_build_cli firmware/teensy_drive` | PASS, `FLASH: code:15732, data:6088 ... RAM1 free 484192` |
 | ESP32 firmware compile | `arduino-cli compile --fqbn esp32:esp32:esp32 --warnings all --build-path /tmp/vishwa_esp32_build_cli firmware/esp32_science` | PASS, `295367 bytes (22%) program, 21240 bytes (6%) RAM` |
@@ -24,6 +24,10 @@ Environment: Ubuntu 22.04.5, ROS 2 Humble, Fast DDS 2.6.12, `arduino-cli` 1.6.1 
 | **End-to-end simulation** | `tests/run_integration_sim.sh` | **PASS, 21 checks** (details below; rerun after clean rebuild) |
 | Start/shutdown scripts | `rover_start.sh config_dir:=<verified test config>` then `rover_shutdown.sh`; `base_start.sh enable_teleop:=false` then `base_shutdown.sh` (loopback profiles, `VISHWA_SKIP_*`) | PASS: nodes launched, stopped cleanly, 0 leftover node or Discovery Server processes, UDP 11811 released |
 | Teleop unit count / terminal named keys | included in `test_core.py` | PASS (named `space`/`escape` handling regression test) |
+| Gamepad mapping/deadman logic | `vishwa_teleop/test/test_joystick_core.py` | PASS (28 tests): deadman, analog deadzone/expo, A stop, unconditional B E-stop, D-pad servo/preset selection, X apply, RB+D-pad/C pump toggles, all-off, Start x2 reset, initial-event suppression, disconnect inhibition |
+| Linux joystick parser | `vishwa_teleop/test/test_joystick_device.py` | PASS (4 tests): js_event decode, fragmentation, missing device errors |
+| Live Kzly Gamepad read | Python `LinuxJoystick` opened `/dev/input/by-id/usb-Kzly_Gamepad-joystick` | PASS: name `Kzly Gamepad`, axes=8, buttons=15, initial events consumed, initial command (0,0), no E-stop request. Physical stick/button presses were **not** exercised automatically. |
+| Live joystick node start/stop | `timeout -s INT 4 ros2 run vishwa_teleop joystick_node ...` (loopback profile) | PASS: logged `Opened joystick 'Kzly Gamepad' ... (axes=8, buttons=15)`; SIGINT logged zero + E-stop request and exited; 0 leftover processes |
 
 The simulation (`tests/integration_sim.py`) creates PTY fake Teensy/ESP32 devices speaking the real protocols, uses the real `rover.launch.py` + `base.launch.py` (teleop disabled; the test publishes `/base/heartbeat`, `/cmd_vel`, science commands), a local Discovery Server, and verifies:
 
@@ -87,7 +91,7 @@ Expected: rover lists 11 vishwa packages, base 7; interface fields match the def
    ros2 topic echo --once /base/diagnostics diagnostic_msgs/msg/DiagnosticArray
    ```
    Expected: rover nodes visible; `RoverStatus` fields update (hardware flags false until real/emulated boards online); heartbeat source `rover_safety`; camera state ONLINE when camera reachable, else UNREACHABLE/DISABLED; diagnostics show ping RTT/loss.
-3. Teleop: start `teleop_node`; UI shows links, E-stop CLEAR, rover state. Drive commands appear on base as `/cmd_vel`. With hardware not ready, rover `state=HARDWARE_LINKS_DOWN`, motion not allowed — expected.
+3. Teleop: start `teleop_node` (keyboard); UI shows links, E-stop CLEAR, rover state. Drive commands appear on base as `/cmd_vel`. With hardware not ready, rover `state=HARDWARE_LINKS_DOWN`, motion not allowed — expected. For gamepad mode stop keyboard teleop first and start `joystick_node` / `base.launch.py enable_teleop:=false enable_joystick:=true`; UI should show `JOYSTICK CONNECTED 'Kzly Gamepad'`, and with LB held + left stick up `/cmd_vel.linear.x` becomes positive. See `GAMEPAD_MAPPING.md` for the button commissioning list.
 4. Network disconnect test: on the running rover with a latched-free state, unplug Ethernet/power off rover rocket for 2 s. Expected within ~0.7 s: rover `state=ESTOP_LATCHED`, `source=base_link_loss`; motors/pumps off; base dashboard sees OFFLINE/stale. Reconnect, restart teleop, run confirmed reset, verify READY.
 
 ## 5. Stage 3 — Teensy HIL (wheels raised, motor power fused/limited)

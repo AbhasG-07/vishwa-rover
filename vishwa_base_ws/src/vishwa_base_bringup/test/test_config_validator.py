@@ -32,7 +32,13 @@ def test_shipped_placeholders_refused_by_default():
 
 def test_shipped_config_passes_when_unverified_allowed():
     loaded = validate_config_dir(str(SHARE_CONFIG), allow_unverified=True)
-    assert set(loaded) == {"teleop.yaml", "dashboard.yaml", "camera_viewer.yaml", "diagnostics.yaml"}
+    assert set(loaded) == {
+        "teleop.yaml",
+        "joystick.yaml",
+        "dashboard.yaml",
+        "camera_viewer.yaml",
+        "diagnostics.yaml",
+    }
 
 
 def test_verified_config_requires_replacing_placeholder_paths(tmp_path):
@@ -74,6 +80,25 @@ def test_missing_camera_and_bad_network(tmp_path):
         validate_config_dir(str(cfg), allow_unverified=True)
     text = str(excinfo.value)
     assert "rear" in text and "ros_domain_id" in text
+
+
+def test_joystick_config_validation(tmp_path):
+    cfg = _copy_config(tmp_path, verified=False)
+    validate_config_dir(str(cfg), allow_unverified=True)  # shipped joystick.yaml is valid
+    _edit(
+        cfg / "joystick.yaml",
+        lambda d: d["joystick_node"]["ros__parameters"].__setitem__("estop_button", 6),
+    )
+    with pytest.raises(ConfigValidationError) as excinfo:
+        validate_config_dir(str(cfg), allow_unverified=True)
+    assert "estop" in str(excinfo.value) and "deadman" in str(excinfo.value)
+    cfg2 = _copy_config(tmp_path / "two", verified=False)
+    _edit(
+        cfg2 / "joystick.yaml",
+        lambda d: d["joystick_node"]["ros__parameters"].__setitem__("stick_expo", 1.5),
+    )
+    with pytest.raises(ConfigValidationError):
+        validate_config_dir(str(cfg2), allow_unverified=True)
 
 
 def test_bad_diagnostics_and_viewer_settings(tmp_path):

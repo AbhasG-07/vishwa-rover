@@ -25,6 +25,7 @@ ARGUMENTS = [
         "Allow UNVERIFIED_PLACEHOLDERS configuration (software/bench tests only)",
     ),
     ("enable_teleop", "true", "Enable keyboard teleoperation (requires TTY or display)"),
+    ("enable_joystick", "false", "Enable gamepad/joystick teleoperation instead of keyboard teleop"),
     ("enable_dashboard", "true", "Enable read-only rover dashboard monitoring"),
     ("enable_camera_viewer", "true", "Enable RTSP camera viewer supervision"),
     ("enable_diagnostics", "true", "Enable wireless link / ROS graph diagnostics"),
@@ -47,6 +48,14 @@ def _launch_setup(context, *args, **kwargs):
     def param_file(filename: str):
         return [PathJoinSubstitution([config_dir, filename])]
 
+    keyboard_enabled = enabled("enable_teleop")
+    joystick_enabled = enabled("enable_joystick")
+    if keyboard_enabled and joystick_enabled:
+        raise RuntimeError(
+            "enable_teleop and enable_joystick are both true, but both publish /cmd_vel and would fight. "
+            "Choose one: enable_joystick:=true enable_teleop:=false (or leave the keyboard default)."
+        )
+
     actions = []
     if allow_unverified:
         actions.append(
@@ -54,7 +63,7 @@ def _launch_setup(context, *args, **kwargs):
                 msg="WARNING: base launched with unverified/placeholder configuration (bench/software use only)."
             )
         )
-    if enabled("enable_teleop"):
+    if keyboard_enabled:
         actions.append(
             Node(
                 package="vishwa_teleop",
@@ -62,6 +71,16 @@ def _launch_setup(context, *args, **kwargs):
                 name="teleop_node",
                 output="screen",
                 parameters=param_file("teleop.yaml"),
+            )
+        )
+    if joystick_enabled:
+        actions.append(
+            Node(
+                package="vishwa_teleop",
+                executable="joystick_node",
+                name="joystick_node",
+                output="screen",
+                parameters=param_file("joystick.yaml"),
             )
         )
     if enabled("enable_dashboard"):

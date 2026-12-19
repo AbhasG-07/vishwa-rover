@@ -1,0 +1,52 @@
+# Gamepad/joystick teleoperation (vishwa_teleop/joystick_node.py).
+# Defaults match the connected Kzly Gamepad (DragonRise USB 0079:181c):
+#   8 axes, 15 buttons; axis map from Linux joystick API:
+#   0=left X, 1=left Y, 2=right X, 3=right Y, 4=gas, 5=brake, 6=D-pad X, 7=D-pad Y
+#   0=A, 1=B, 2=C, 3=X, 4=Y, 5=Z, 6=LB, 7=RB, 8=L2, 9=R2, 10=Select, 11=Start,
+#   12=Mode, 13=L3, 14=R3
+# Run instead of keyboard teleop, never simultaneously:
+#   ros2 launch vishwa_base_bringup base.launch.py enable_teleop:=false enable_joystick:=true
+joystick_node:
+  ros__parameters:
+    # Stable by-id path for the connected Kzly Gamepad; falls back to js0.
+    device: "/dev/input/by-id/usb-Kzly_Gamepad-joystick"
+    device_fallback: "/dev/input/js0"
+    reconnect_interval_s: 1.0
+    command_rate_hz: 20.0
+    heartbeat_rate_hz: 10.0
+    ui_rate_hz: 10.0
+    # PLACEHOLDER speeds: keep <= rover motor_controller limits (initial 0.50 m/s, 0.80 rad/s).
+    max_linear_speed_mps: 0.45
+    max_angular_speed_radps: 0.70
+    # === Stick mapping / response ===
+    axis_throttle: 1                 # left stick vertical (ABS_Y)
+    axis_steer: 2                    # right stick horizontal (ABS_Z)
+    # Raw Linux js axis: up = -32767, right = +32767. These make up=forward and right=clockwise/right.
+    axis_throttle_invert: true
+    axis_steer_invert: true
+    stick_deadzone: 0.08             # fractional axis travel ignored around center
+    stick_expo: 0.30                 # 0 = linear response, 1 = cubic; analog stick gives natural slow speed
+    # === Buttons ===
+    deadman_buttons: [6]             # LB must be physically released once, then held to move
+    stop_button: 0                   # A: stop motion; deadman must be released and pressed again
+    estop_button: 1                  # B: latched E-stop request (unconditional, never shadowed by modifiers)
+    apply_servo_button: 3            # X: apply currently selected servo preset
+    all_pumps_off_buttons: [4, 10]   # Y or Select: ALL_OFF
+    reset_science_button: 11         # Start twice within reset_confirm_window_s
+    science_modifier_button: 7       # RB: held for pump toggles / D-pad pump combos
+    # === D-pad (hat axes) ===
+    dpad_axis_x: 6                   # ABS_HAT0X: left=-, right=+
+    dpad_axis_y: 7                   # ABS_HAT0Y: up=-, down=+
+    dpad_threshold: 0.50
+    # Without RB: left/right selects servo 1..3, up/down selects preset 1..3 (no command sent until X).
+    # With RB: D-pad left/right/up/down toggles these pumps (order left, right, up, down; 0 disables).
+    pump_dpad_pumps: [1, 2, 3, 4]
+    # With RB: extra button(s) toggle pump id(s). Default RB + C(2) toggles pump 5.
+    pump_toggle_buttons: [2]
+    pump_toggle_ids: [5]
+    # === Safety timing ===
+    pump_startup_grace_s: 1.5
+    pump_feedback_timeout_s: 1.0
+    rover_status_timeout_s: 0.8
+    estop_message_timeout_s: 1.2
+    reset_confirm_window_s: 3.0

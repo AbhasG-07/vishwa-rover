@@ -2,6 +2,8 @@
 
 The keyboard node runs only on the base station (`vishwa_teleop`, node `teleop_node`). It publishes `geometry_msgs/Twist` on `/cmd_vel`, `/base/heartbeat`, science commands, and a latched E-stop request on exit.
 
+> For the connected gamepad controller see [GAMEPAD_MAPPING.md](GAMEPAD_MAPPING.md). Run **either** keyboard teleop **or** joystick teleop, never both: both publish `/cmd_vel` and `/base/heartbeat`. With `base.launch.py`, use `enable_teleop:=false enable_joystick:=true` for joystick mode.
+
 ## 1. Complete key map (defaults, configurable in `config/teleop.yaml`)
 
 | Key | Mode | Function | Published / action |
